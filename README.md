@@ -1,36 +1,57 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+<p align="center"><img src=".github/banner.svg" alt="Estimating workbench. Quotes with an AI assistant that never does the maths." width="100%"/></p>
 
-## Getting Started
+<p align="center">
+  <a href="https://tarunshukla.com/work/estimating-workbench"><img src="https://img.shields.io/badge/Case_study-tarunshukla.com-0b2147?style=for-the-badge" alt="Case study"/></a>
+  <img src="https://img.shields.io/badge/Claude_API-tool_calls-D97757?style=for-the-badge&logo=anthropic&logoColor=white" alt="Claude API"/>
+  <img src="https://img.shields.io/badge/Supabase-Postgres_+_RLS-3ECF8E?style=for-the-badge&logo=supabase&logoColor=white" alt="Supabase"/>
+</p>
 
-First, run the development server:
+# Sixty Newton estimating workbench
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+A private quoting app for Sixty Newton Technical Services, a UAE specialist applicator. It covers all 14 work types, pulls material cost from Zoho Books, and produces a full quotation PDF.
+
+## The challenge
+
+Quotes were built by hand in spreadsheets. Rates drifted, nobody could see where a number came from, and an AI that "helps with pricing" is dangerous if it is allowed to invent a price.
+
+## The design
+
+```
+ Estimator ──► Workbench UI ──► Engine (pure TypeScript, no I/O) ──► Quote PDF
+                  ▲                    ▲
+                  │ proposes           │ applies only what the user accepts
+             AI assistant ─── tool calls ─┘
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+- **The engine does the maths. The model never does.** The assistant explains charges and flags over or under pricing. It proposes changes as tool calls; the engine applies them only when the estimator accepts.
+- **Every rate has a source and a confidence:** Zoho Books, technical data sheet, supplier quote or manual, rated high, medium or low.
+- **Issued quotes are immutable.** A change creates a new revision (R2, R3), never an overwrite.
+- **Tax is always exclusive**, and tax-inclusive input is refused.
+- **Cost data stays on the server.** Row level security in Postgres; service keys only in server actions.
+- Seeded with 92 work stages and 219 product families with coverage from technical data sheets.
+- Automatic quote follow-up emails.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Stack
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+| Concern | Choice |
+|---|---|
+| App | Next.js 15 App Router, TypeScript strict |
+| UI | Tailwind, shadcn/ui |
+| Data and auth | Supabase: Postgres, Auth, row level security |
+| AI | Anthropic Claude API with tool calls |
+| Documents | @react-pdf/renderer |
+| Tests | Vitest |
+| Hosting | Vercel |
 
-## Learn More
+## Run it
 
-To learn more about Next.js, take a look at the following resources:
+```bash
+npm install
+cp .env.example .env.local   # Supabase and Anthropic keys
+npm run dev
+npx vitest                   # engine tests
+```
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+---
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Built by [Tarun Shukla](https://tarunshukla.com) · [GitHub](https://github.com/taarunn99) · [LinkedIn](https://www.linkedin.com/in/tarun-shukla-941054329/)
